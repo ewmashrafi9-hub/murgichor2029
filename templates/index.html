@@ -1,1 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<title>Guest Account Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#090d16;--card:#111827;--card2:#0b1120;--line:#1e293b;--line2:#334155;
+  --accent:#10b981;--accent2:#34d399;--cyan:#38bdf8;--amber:#f59e0b;--red:#f87171;
+  --text:#f1f5f9;--dim:#94a3b8;--muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+html,body{
+  min-height:100dvh;width:100%;overflow-x:hidden;
+  background:radial-gradient(ellipse at 15% 0%,rgba(16,185,129,.1),transparent 45%),var(--bg);
+  color:var(--text);padding-bottom:44px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:18px 14px}
 
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}
+.b-ic{width:42px;height:42px;border-radius:11px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.38);color:var(--accent2);display:grid;place-items:center;font:800 14px JetBrains Mono,monospace}
+.b-title{font-size:17px;font-weight:800}.b-sub{font-size:11.5px;color:var(--dim)}
+.badge{padding:4px 10px;border-radius:999px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:var(--accent2);font:700 11px JetBrains Mono,monospace}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:15px}
+.card-title{font-size:14.5px;font-weight:800;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--cyan)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field label{display:block;font-size:10.5px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);color:var(--text);font-size:13.5px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.preset{padding:5px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);color:var(--dim);font:700 11.5px JetBrains Mono,monospace}
+.preset:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.btn.primary{flex:1;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#042f2e;font-weight:800}
+.btn.danger{color:var(--red);border-color:rgba(248,113,113,.4)}
+.btn.cyan{color:var(--cyan);border-color:rgba(56,189,248,.4)}
+.btn.sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+.prog-box{margin-top:13px;padding:11px 13px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.prog-top{display:flex;justify-content:space-between;font:700 11.5px JetBrains Mono,monospace;color:var(--dim);margin-bottom:7px}
+.bar{height:7px;border-radius:99px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--accent2));transition:width .3s}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.search{width:min(240px,100%);padding:8px 11px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);color:var(--text);font-size:12.5px;outline:none}
+.acc-list{display:grid;gap:10px}
+.acc{border:1px solid var(--line2);border-radius:12px;padding:12px;background:var(--card2)}
+.acc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.acc-name{font-size:14px;font-weight:800}
+.acc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:11.5px}
+.acc-row .k{color:var(--muted);min-width:84px}
+.acc-row .v{font-family:JetBrains Mono,monospace;color:var(--text);word-break:break-all;flex:1}
+.empty{text-align:center;padding:30px;color:var(--muted);border:1px dashed var(--line2);border-radius:11px}
+
+.toasts{position:fixed;top:14px;right:14px;z-index:99;display:grid;gap:8px}
+.toast{padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line2);font-size:12px;font-weight:700}
+
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}input,select{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="brand">
+      <div class="b-ic">EW</div>
+      <div>
+        <div class="b-title">Guest Account Generator</div>
+        <div class="b-sub">Unlimited Generation · Instant UID &amp; Password Export</div>
+      </div>
+    </div>
+    <span class="badge" id="total-badge">0 Accounts</span>
+  </header>
+
+  <section class="card">
+    <div class="card-title"><i class="fa-solid fa-bolt"></i>Generate Guest Accounts</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Region</label>
+        <select id="region">
+          <option value="BD">Bangladesh (BD)</option>
+          <option value="IND">India (IND)</option>
+          <option value="ID">Indonesia (ID)</option>
+          <option value="ME">Middle East (ME)</option>
+          <option value="PK">Pakistan (PK)</option>
+          <option value="SG">Singapore (SG)</option>
+          <option value="VN">Vietnam (VN)</option>
+          <option value="TH">Thailand (TH)</option>
+          <option value="BR">Brazil (BR)</option>
+          <option value="NA">North America (NA)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Name Prefix</label>
+        <input id="prefix" type="text" value="EW" maxlength="7" placeholder="e.g. EW">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>How Many Accounts (Unlimited)</label>
+        <input id="count" type="number" min="1" value="4">
+      </div>
+      <div class="field">
+        <label>Account Mode</label>
+        <select id="mode">
+          <option value="1" selected>ACTIVE (Ready In-Game)</option>
+          <option value="0">NON-ACTIVE (Fast)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="presets">
+      <button class="preset" type="button" onclick="setCount(4)">4 IDs</button>
+      <button class="preset" type="button" onclick="setCount(10)">10 IDs</button>
+      <button class="preset" type="button" onclick="setCount(25)">25 IDs</button>
+      <button class="preset" type="button" onclick="setCount(50)">50 IDs</button>
+      <button class="preset" type="button" onclick="setCount(100)">100 IDs</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" id="gen-btn" type="button" onclick="startGen()"><i class="fa-solid fa-play"></i> Generate Accounts</button>
+      <button class="btn danger" id="stop-btn" type="button" onclick="stopGen()" style="display:none"><i class="fa-solid fa-stop"></i> Stop</button>
+    </div>
+
+    <div class="prog-box">
+      <div class="prog-top"><span id="prog-msg">Ready</span><span id="prog-num">0 / 0</span></div>
+      <div class="bar"><i id="prog-bar"></i></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search UID / Name..." oninput="render()">
+      <div class="btn-row">
+        <button class="btn sm cyan" type="button" onclick="copyAllUidPass()"><i class="fa-regular fa-copy"></i> Copy All (UID:PASS)</button>
+        <a class="btn sm cyan" href="/api/download?fmt=uidpass"><i class="fa-solid fa-download"></i> UID:PASS (.txt)</a>
+        <a class="btn sm" href="/api/download?fmt=full"><i class="fa-solid fa-file-lines"></i> Full (.txt)</a>
+        <a class="btn sm" href="/api/download?fmt=json"><i class="fa-solid fa-code"></i> JSON</a>
+        <button class="btn sm danger" type="button" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear</button>
+      </div>
+    </div>
+
+    <div class="acc-list" id="acc-list"><div class="empty">No accounts generated yet.</div></div>
+  </section>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+let allAccounts = [];
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function toast(m){const t=document.createElement("div");t.className="toast";t.innerText=m;document.getElementById("toasts").appendChild(t);setTimeout(()=>t.remove(),2600);}
+function setCount(n){document.getElementById("count").value=n;}
+
+async function startGen(){
+  const region=document.getElementById("region").value;
+  const prefix=document.getElementById("prefix").value.trim()||"EW";
+  const count=parseInt(document.getElementById("count").value,10)||4;
+  const active_mode=document.getElementById("mode").value==="1";
+  const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({region,prefix,count,active_mode})});
+  const d=await r.json();
+  if(!d.ok){toast(d.error||"Failed");return;}
+  toast(`Started generating ${count} accounts`);
+  poll();
+}
+async function stopGen(){ await fetch("/api/stop",{method:"POST"}); toast("Stopping..."); }
+async function clearAll(){
+  if(!confirm("Clear all generated accounts from list?")) return;
+  await fetch("/api/clear",{method:"POST"}); allAccounts=[]; render(); toast("Cleared");
+}
+async function copyVal(v){ try{await navigator.clipboard.writeText(v);toast("Copied!");}catch(_){toast("Copy failed");} }
+async function copyAllUidPass(){
+  if(!allAccounts.length){toast("No accounts to copy");return;}
+  const txt=allAccounts.map(a=>`${a.uid}:${a.password}`).join("\n");
+  copyVal(txt);
+}
+
+function render(){
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  const list=allAccounts.filter(a=>`${a.name||""} ${a.uid||""} ${a.account_id||""} ${a.region||""}`.toLowerCase().includes(q));
+  const box=document.getElementById("acc-list");
+  document.getElementById("total-badge").innerText=`${allAccounts.length} Accounts`;
+  if(!list.length){box.innerHTML='<div class="empty">No accounts generated yet.</div>';return;}
+  box.innerHTML=list.map((a,i)=>`
+    <div class="acc">
+      <div class="acc-top">
+        <div class="acc-name">#${i+1} · ${esc(a.name)}</div>
+        <span class="badge">${esc(a.region)} · ${esc(a.status)}</span>
+      </div>
+      <div class="acc-row"><span class="k">Login UID</span><span class="v">${esc(a.uid)}</span><button class="btn sm" onclick="copyVal('${esc(a.uid)}')"><i class="fa-regular fa-copy"></i></button></div>
+      <div class="acc-row"><span class="k">Password</span><span class="v">${esc(a.password)}</span><button class="btn sm" onclick="copyVal('${esc(a.password)}')"><i class="fa-regular fa-copy"></i></button></div>
+      <div class="acc-row"><span class="k">Game ID</span><span class="v">${esc(a.account_id||"—")}</span><button class="btn sm" onclick="copyVal('${esc(a.account_id||"")}')"><i class="fa-regular fa-copy"></i></button></div>
+      <div class="acc-row"><span class="k">Created</span><span class="v">${esc(a.date_created||"—")}</span></div>
+    </div>`).join("");
+}
+
+async function poll(){
+  try{
+    const r=await fetch("/api/status"); const d=await r.json();
+    if(!d.ok) return;
+    const j=d.job||{};
+    document.getElementById("gen-btn").disabled=!!j.running;
+    document.getElementById("stop-btn").style.display=j.running?"inline-flex":"none";
+    document.getElementById("prog-msg").innerText=j.msg||"Ready";
+    document.getElementById("prog-num").innerText=`${j.done||0} / ${j.target||0}`;
+    const pct=j.target>0?Math.min(100,Math.round(((j.done||0)/j.target)*100)):0;
+    document.getElementById("prog-bar").style.width=pct+"%";
+    allAccounts=d.accounts||[];
+    render();
+  }catch(_){}
+}
+poll();
+setInterval(poll, 1500);
+</script>
+</body>
+</html>
